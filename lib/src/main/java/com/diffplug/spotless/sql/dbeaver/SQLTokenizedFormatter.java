@@ -19,9 +19,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
-import java.util.regex.Pattern;
 
 import com.diffplug.spotless.annotations.Internal;
+import com.diffplug.spotless.generic.TrailingWhitespace;
 
 /**
  * **Warning:** Use this class at your own risk. It is an implementation detail and is not
@@ -39,8 +39,6 @@ public class SQLTokenizedFormatter {
 
 	private static final String[] JOIN_BEGIN = {"LEFT", "RIGHT", "INNER", "OUTER", "JOIN"};
 	private static final SQLDialect SQL_DIALECT = SQLDialect.INSTANCE;
-	// Match only at the start of each whitespace run to avoid rescanning its suffixes.
-	private static final Pattern TRAILING_WHITESPACE = Pattern.compile("(?<!\\s)\\s+$");
 	private DBeaverSQLFormatterConfiguration formatterCfg;
 	private List<Boolean> functionBracket = new ArrayList<>();
 	private List<String> statementDelimiters = new ArrayList<>(2);
@@ -421,7 +419,7 @@ public class SQLTokenizedFormatter {
 					s.setLength(1);
 
 					final String comment = token.getString();
-					final String withoutTrailingWhitespace = TRAILING_WHITESPACE.matcher(comment).replaceFirst("");
+					final String withoutTrailingWhitespace = TrailingWhitespace.remove(comment);
 					token.setString(withoutTrailingWhitespace);
 				}
 			}

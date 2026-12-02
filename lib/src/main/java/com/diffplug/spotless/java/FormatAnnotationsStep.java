@@ -28,6 +28,7 @@ import java.util.regex.Pattern;
 import com.diffplug.spotless.FormatterFunc;
 import com.diffplug.spotless.FormatterStep;
 import com.diffplug.spotless.SerializedFunction;
+import com.diffplug.spotless.generic.TrailingWhitespace;
 
 /**
  * Some formatters put every annotation on its own line
@@ -441,8 +442,6 @@ public final class FormatAnnotationsStep implements Serializable {
 		private static final String ANNO_REGEX = ANNO_NO_ARG_REGEX + ANNO_ARG_REGEX;
 		private static final String TRAILING_ANNO_REGEX = ANNO_REGEX + "$";
 		private static final Pattern TRAILING_ANNO_PATTERN = Pattern.compile(TRAILING_ANNO_REGEX);
-		// Match only at the start of each whitespace run to avoid rescanning its suffixes.
-		private static final Pattern TRAILING_WHITESPACE = Pattern.compile("(?<!\\s)\\s+$");
 
 		// Heuristic: matches if the line might be within a //, /*, or Javadoc comment.
 		private static final Pattern WITHIN_COMMENT_PATTERN = Pattern.compile("//|/\\*(?!.*/*/)|^[ \t]*\\*[ \t]");
@@ -479,7 +478,7 @@ public final class FormatAnnotationsStep implements Serializable {
 						continue;
 					}
 					lines[i] = "";
-					lines[i + 1] = TRAILING_WHITESPACE.matcher(line).replaceFirst("") + " " + nextLine.replaceAll("^\\s+", "");
+					lines[i + 1] = TrailingWhitespace.remove(line) + " " + nextLine.replaceAll("^\\s+", "");
 				}
 			}
 			return String.join("", lines);
@@ -491,7 +490,7 @@ public final class FormatAnnotationsStep implements Serializable {
 		 */
 		boolean endsWithTypeAnnotation(String unixLine) {
 			// Remove trailing newline.
-			String line = TRAILING_WHITESPACE.matcher(unixLine).replaceFirst("");
+			String line = TrailingWhitespace.remove(unixLine);
 			Matcher m = TRAILING_ANNO_PATTERN.matcher(line);
 			if (!m.find()) {
 				return false;
